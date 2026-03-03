@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Dry Ice Course Manager vNEXT</title>
+  <meta name="theme-color" content="#f3f4f7" />
+
+  <style>
+    :root{
+      --bg1:#f3f4f7;
+      --bg2:#e9ecf3;
+      --text:#111827;
+      --muted:#6b7280;
+      --shadowSoft: 0 8px 24px rgba(0,0,0,0.08);
+      --glass: rgba(255,255,255,0.62);
+      --glassStroke: rgba(255,255,255,0.55);
+      --radius:16px;
+      --radiusBtn:18px;
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Hiragino Sans","Noto Sans JP";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(59,130,246,0.12), transparent 55%),
+        radial-gradient(1000px 650px at 85% 25%, rgba(139,92,246,0.12), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      -webkit-font-smoothing:antialiased;
+      padding:14px;
+    }
+    .app{max-width:980px;margin:0 auto;padding-bottom:120px;}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
+    .glass{
+      background:var(--glass);
+      border:1px solid var(--glassStroke);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      box-shadow:var(--shadowSoft);
+      border-radius:var(--radius);
+    }
+    .section{margin-top:12px;}
+    .section--tight{margin-top:10px;}
+    .row{display:flex;align-items:center;gap:10px;}
+    .row--wrap{flex-wrap:wrap;}
+    .label{font-size:12px;color:var(--muted);}
+    .hint{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.35;}
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:5px 10px;border-radius:999px;
+      background:rgba(17,24,39,0.06);
+      border:1px solid rgba(17,24,39,0.08);
+      font-size:12px;white-space:nowrap;
+    }
+    .chip{
+      display:inline-flex;align-items:center;
+      padding:6px 10px;border-radius:999px;
+      background:rgba(255,255,255,0.7);
+      border:1px solid rgba(17,24,39,0.08);
+      font-size:12px;color:var(--muted);white-space:nowrap;
+    }
+
+    /* Topbar */
+    .topbar{padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .brand{display:flex;align-items:center;gap:10px;}
+    .brand__dot{
+      width:14px;height:14px;border-radius:6px;
+      background:linear-gradient(135deg, rgba(59,130,246,0.95), rgba(139,92,246,0.95));
+      box-shadow:0 8px 18px rgba(0,0,0,0.18);
+    }
+    .brand__title{font-size:14px;font-weight:800;letter-spacing:0.2px;}
+    .brand__sub{font-size:11px;color:var(--muted);margin-top:2px;}
+    .topbar__right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;font-size:12px;
+      border:1px solid rgba(17,24,39,0.10);
+      background:rgba(255,255,255,0.75);
+      white-space:nowrap;
+    }
+    .pill--25{border-color:rgba(59,130,246,0.35);box-shadow:0 0 0 3px rgba(59,130,246,0.10) inset;}
+    .pill--30{border-color:rgba(139,92,246,0.35);box-shadow:0 0 0 3px rgba(139,92,246,0.10) inset;}
+
+    /* Buttons */
+    .btn{
+      appearance:none;border:none;border-radius:var(--radiusBtn);
+      padding:10px 14px;font-size:13px;font-weight:800;line-height:1;
+      cursor:pointer;user-select:none;
+      transition:transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .btn:active{transform:scale(0.96);}
+    .btn[disabled]{opacity:0.45;cursor:not-allowed;filter:saturate(0.3);}
+    .btn--primary{
+      color:white;
+      background:linear-gradient(135deg, rgba(59,130,246,0.95), rgba(139,92,246,0.92));
+      box-shadow:0 10px 22px rgba(17,24,39,0.18);
+    }
+    .btn--ghost{
+      color:var(--text);
+      background:rgba(255,255,255,0.72);
+      border:1px solid rgba(17,24,39,0.10);
+      box-shadow:0 8px 18px rgba(0,0,0,0.08);
+    }
+    .btn--danger{
+      color:white;
+      background:linear-gradient(135deg, rgba(239,68,68,0.96), rgba(245,158,11,0.68));
+      box-shadow:0 10px 22px rgba(17,24,39,0.18);
+    }
+
+    /* Day tabs */
+    .daytabs{
+      margin-top:10px;padding:10px;display:flex;gap:8px;align-items:center;overflow:auto;
+    }
+    .daytab{
+      min-width:48px;padding:10px 0;border:none;border-radius:14px;
+      background:rgba(255,255,255,0.72);
+      border:1px solid rgba(17,24,39,0.10);
+      font-weight:900;cursor:pointer;
+      box-shadow:0 8px 18px rgba(0,0,0,0.08);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .daytab.is-active{
+      color:white;
+      background:linear-gradient(135deg, rgba(59,130,246,0.95), rgba(139,92,246,0.92));
+      border-color:transparent;
+    }
+
+    /* CSV card */
+    .card{padding:12px;}
+    .card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+    .card__title{font-weight:900;font-size:14px;}
+    .card__sub{font-size:12px;color:var(--muted);margin-top:4px;}
+    .card__actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+    .textarea{
+      width:100%;min-height:160px;padding:12px;border-radius:14px;
+      border:1px solid rgba(17,24,39,0.12);
+      background:rgba(255,255,255,0.82);
+      outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);
+      -webkit-appearance:none;
+    }
+    .textarea:focus{
+      border-color:rgba(59,130,246,0.35);
+      box-shadow:0 0 0 4px rgba(59,130,246,0.10);
+    }
+    .validation{
+      margin-top:10px;padding:10px 12px;border-radius:14px;
+      border:1px dashed rgba(17,24,39,0.16);
+      background:rgba(255,255,255,0.55);
+      font-size:12px;color:var(--muted);line-height:1.35;white-space:pre-wrap;
+    }
+    .validation.is-ok{border-color:rgba(16,185,129,0.40);background:rgba(16,185,129,0.08);color:rgba(16,185,129,0.95);}
+    .validation.is-warn{border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08);color:rgba(120,53,15,0.95);}
+    .validation.is-err{border-color:rgba(239,68,68,0.55);background:rgba(239,68,68,0.08);color:rgba(185,28,28,0.95);}
+
+    /* Toolbar segments */
+    .toolbar{padding:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .seg{
+      display:flex;padding:6px;gap:6px;border-radius:999px;
+      background:rgba(255,255,255,0.55);
+      border:1px solid rgba(17,24,39,0.10);
+      box-shadow:0 8px 18px rgba(0,0,0,0.06);
+    }
+    .seg__btn{
+      border:none;border-radius:999px;padding:9px 12px;
+      font-size:12px;font-weight:900;cursor:pointer;
+      background:transparent;color:var(--muted);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .seg__btn.is-active{
+      color:white;
+      background:linear-gradient(135deg, rgba(59,130,246,0.95), rgba(139,92,246,0.92));
+      box-shadow:0 10px 20px rgba(17,24,39,0.18);
+    }
+
+    /* Batch */
+    .batch{padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .divider{width:1px;height:22px;background:rgba(17,24,39,0.12);display:inline-block;vertical-align:middle;margin:0 10px;}
+
+    /* Board */
+    .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    @media (min-width:860px){.board{grid-template-columns:repeat(4,minmax(0,1fr));}}
+    @media (min-width:1060px){.board{grid-template-columns:repeat(7,minmax(0,1fr));}}
+
+    .col{
+      border-radius:var(--radius);
+      background:rgba(255,255,255,0.58);
+      border:1px solid rgba(17,24,39,0.08);
+      box-shadow:var(--shadowSoft);
+      overflow:hidden;
+      display:flex;flex-direction:column;
+      min-height:240px;
+    }
+    .col--deleted{
+      display:none;
+      border-color:rgba(239,68,68,0.18);
+      background:rgba(255,255,255,0.52);
+    }
+    .col__head{
+      padding:10px 10px 8px;
+      display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid rgba(17,24,39,0.08);
+    }
+    .col__title{font-weight:1000;font-size:13px;letter-spacing:0.2px;}
+    .col__meta{font-size:12px;color:var(--muted);}
+    .col__body{padding:10px;display:flex;flex-direction:column;gap:10px;}
+
+    /* Item */
+    .item{
+      background:rgba(255,255,255,0.85);
+      border:1px solid rgba(17,24,39,0.10);
+      border-radius:16px;
+      box-shadow:0 10px 22px rgba(0,0,0,0.10);
+      padding:10px;
+      position:relative;
+      overflow:hidden;
+    }
+    .item.is-selected{
+      border-color:rgba(59,130,246,0.40);
+      box-shadow:0 10px 22px rgba(0,0,0,0.10), 0 0 0 4px rgba(59,130,246,0.12);
+    }
+    .item.is-deleted{
+      opacity:0.55;
+      border-color:rgba(239,68,68,0.35);
+      box-shadow:0 10px 22px rgba(0,0,0,0.08);
+    }
+    .item__top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .item__title{font-weight:1000;font-size:14px;}
+    .item__meta{
+      font-size:11px;color:var(--muted);
+      display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+    }
+    .tag{
+      display:inline-flex;align-items:center;
+      padding:4px 8px;border-radius:999px;
+      border:1px solid rgba(17,24,39,0.10);
+      background:rgba(255,255,255,0.75);
+      font-size:11px;color:var(--muted);white-space:nowrap;
+    }
+    .tag--bin1{border-color:rgba(59,130,246,0.25);}
+    .tag--bin2{border-color:rgba(139,92,246,0.25);}
+    .tag--del{border-color:rgba(239,68,68,0.35);color:rgba(185,28,28,0.95);}
+
+    .item__grid{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .kv{
+      border-radius:14px;border:1px solid rgba(17,24,39,0.08);
+      background:rgba(255,255,255,0.70);
+      padding:8px 10px;
+    }
+    .kv__k{font-size:11px;color:var(--muted);}
+    .kv__v{margin-top:4px;font-size:13px;font-weight:900;}
+    .kv__v small{font-size:11px;color:var(--muted);font-weight:700;}
+
+    .item__footer{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+    .mini{
+      padding:8px 10px;border-radius:14px;
+      background:rgba(255,255,255,0.72);
+      border:1px solid rgba(17,24,39,0.10);
+      font-weight:900;cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .mini:active{transform:scale(0.97);}
+    .mini--select{background:rgba(59,130,246,0.10);border-color:rgba(59,130,246,0.25);}
+    .mini--del{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.30);}
+
+    /* Footer totals */
+    .footer{
+      position:fixed;left:14px;right:14px;bottom:14px;
+      padding:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+      max-width:980px;margin:0 auto;z-index:10;
+    }
+    .footer__right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+    .totals{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
+    .tot{
+      padding:8px 10px;border-radius:14px;
+      background:rgba(255,255,255,0.65);
+      border:1px solid rgba(17,24,39,0.10);
+    }
+    .tot__k{font-size:11px;color:var(--muted);}
+    .tot__v{margin-top:4px;font-weight:1000;font-size:13px;}
+
+    /* Toast */
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);
+      bottom:120px;padding:10px 12px;border-radius:999px;
+      background:rgba(17,24,39,0.92);color:white;font-size:12px;
+      opacity:0;pointer-events:none;
+      transition:opacity 0.18s ease, transform 0.18s ease;
+      box-shadow:0 12px 26px rgba(0,0,0,0.25);
+      z-index:20;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;}
+    .modal[aria-hidden="false"]{display:flex;}
+    .modal__backdrop{position:absolute;inset:0;background:rgba(17,24,39,0.55);}
+    .modal__panel{position:relative;width:min(920px, calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:hidden;display:flex;flex-direction:column;}
+    .modal__head{padding:12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(17,24,39,0.08);}
+    .modal__title{font-weight:1000;}
+    pre.data{
+      margin:0;padding:12px;background:#111827;color:#e5e7eb;overflow:auto;
+      max-height:calc(100vh - 140px);font-size:12px;line-height:1.45;
+      border-radius:0 0 var(--radius) var(--radius);
+    }
+
+    body.paper .col{box-shadow:none;background:rgba(255,255,255,0.92);}
+    body.paper .item{box-shadow:none;border-color:rgba(17,24,39,0.16);}
+    body.paper .glass{box-shadow:none;background:rgba(255,255,255,0.92);}
+    body.data .board{display:none;}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand__dot"></div>
+        <div class="brand__txt">
+          <div class="brand__title">Dry Ice Course Manager</div>
+          <div class="brand__sub">vNEXT（業務用）</div>
+        </div>
+      </div>
+
+      <div class="topbar__right">
+        <div id="pillShime" class="pill">shime_size: ?</div>
+        <div id="pillBin" class="pill">bin: ALL</div>
+        <div id="pillJs" class="pill">JS: ...</div>
+      </div>
+    </header>
+
+    <section class="section section--tight">
+      <div class="row">
+        <div class="label">週ID（月曜基準）</div>
+        <div id="weekId" class="mono badge">----</div>
+        <div class="spacer"></div>
+        <button id="btnResetWeek" class="btn btn--ghost" type="button">週リセット</button>
+      </div>
+
+      <div class="daytabs glass">
+        <button class="daytab" data-day="mon" type="button">月</button>
+        <button class="daytab" data-day="tue" type="button">火</button>
+        <button class="daytab" data-day="wed" type="button">水</button>
+        <button class="daytab" data-day="thu" type="button">木</button>
+        <button class="daytab" data-day="fri" type="button">金</button>
+        <div class="spacer"></div>
+        <button id="btnSave" class="btn btn--primary" type="button">保存</button>
+      </div>
+
+      <div class="hint">直近1週のみ保持（週跨ぎで全削除）。保存は端末内（localStorage）のみ。</div>
+    </section>
+
+    <section class="section">
+      <div class="card glass">
+        <div class="card__head">
+          <div>
+            <div class="card__title">CSV入力</div>
+            <div class="card__sub">写真→CSV化 → ここに貼り付け</div>
+          </div>
+          <div class="card__actions">
+            <button id="btnLoadCsv" class="btn btn--primary" type="button">CSV読込</button>
+            <button id="btnClearCsv" class="btn btn--ghost" type="button">クリア</button>
+          </div>
+        </div>
+
+        <textarea id="csvInput" class="textarea mono" spellcheck="false" placeholder="例：
+shime_size,30
+course,bin,shime,cut
+501,1,1,8
+505,2,0,10
+"></textarea>
+
+        <div class="row row--wrap" style="margin-top:10px;">
+          <div class="chip">✔ CSV1行目（shime_size）最優先</div>
+          <div class="chip">✔ 便（1/2）完全分離</div>
+          <div class="chip">✔ 切り上げ禁止</div>
+          <div class="chip">✔ 存在しないコースは計算しない</div>
+          <div class="spacer"></div>
+          <button id="btnCopyResult" class="btn btn--ghost" type="button">結果コピー</button>
+        </div>
+
+        <div id="validationBox" class="validation">起動中…</div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="toolbar glass">
+        <div class="seg" role="tablist" aria-label="view">
+          <button class="seg__btn is-active" data-view="card" type="button">カード</button>
+          <button class="seg__btn" data-view="paper" type="button">紙ビュー</button>
+          <button class="seg__btn" data-view="data" type="button">DATA</button>
+        </div>
+
+        <div class="seg" role="tablist" aria-label="bin filter">
+          <button class="seg__btn is-active" data-bin="all" type="button">ALL</button>
+          <button class="seg__btn" data-bin="1" type="button">1便</button>
+          <button class="seg__btn" data-bin="2" type="button">2便</button>
+        </div>
+
+        <button id="btnShowDeleted" class="btn btn--ghost" type="button">削除を表示</button>
+      </div>
+      <div class="hint">安全仕様：移動/削除/復活は 1便 or 2便 フィルタ中のみ可能（混在事故防止）。</div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="batch glass">
+        <div class="row" style="gap:8px;">
+          <div class="label">選択</div>
+          <div id="selCount" class="badge mono">0</div>
+        </div>
+
+        <div class="row row--wrap" style="gap:8px;justify-content:flex-end;">
+          <button id="btnSelectAll" class="btn btn--ghost" type="button">全選択</button>
+          <button id="btnClearSel" class="btn btn--ghost" type="button">解除</button>
+          <span class="divider"></span>
+          <button id="btnAnchor" class="btn btn--ghost" type="button">範囲：起点</button>
+          <button id="btnRange" class="btn btn--ghost" type="button">範囲選択</button>
+          <span class="divider"></span>
+          <button class="btn btn--ghost" data-move="unassigned" type="button">未振分へ</button>
+          <button class="btn btn--ghost" data-move="A" type="button">Aへ</button>
+          <button class="btn btn--ghost" data-move="B" type="button">Bへ</button>
+          <button class="btn btn--ghost" data-move="C" type="button">Cへ</button>
+          <button class="btn btn--ghost" data-move="D" type="button">Dへ</button>
+          <button class="btn btn--ghost" data-move="E" type="button">Eへ</button>
+          <span class="divider"></span>
+          <button id="btnDelete" class="btn btn--danger" type="button">削除</button>
+          <button id="btnRestore" class="btn btn--ghost" type="button">復活</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="section">
+      <div id="board" class="board">
+        <section class="col" data-group="unassigned">
+          <div class="col__head">
+            <div class="col__title">未振分</div>
+            <div class="col__meta mono" id="meta_unassigned">0</div>
+          </div>
+          <div class="col__body" id="list_unassigned"></div>
+        </section>
+
+        <section class="col" data-group="A">
+          <div class="col__head">
+            <div class="col__title">A</div>
+            <div class="col__meta mono" id="meta_A">0</div>
+          </div>
+          <div class="col__body" id="list_A"></div>
+        </section>
+
+        <section class="col" data-group="B">
+          <div class="col__head">
+            <div class="col__title">B</div>
+            <div class="col__meta mono" id="meta_B">0</div>
+          </div>
+          <div class="col__body" id="list_B"></div>
+        </section>
+
+        <section class="col" data-group="C">
+          <div class="col__head">
+            <div class="col__title">C</div>
+            <div class="col__meta mono" id="meta_C">0</div>
+          </div>
+          <div class="col__body" id="list_C"></div>
+        </section>
+
+        <section class="col" data-group="D">
+          <div class="col__head">
+            <div class="col__title">D</div>
+            <div class="col__meta mono" id="meta_D">0</div>
+          </div>
+          <div class="col__body" id="list_D"></div>
+        </section>
+
+        <section class="col" data-group="E">
+          <div class="col__head">
+            <div class="col__title">E</div>
+            <div class="col__meta mono" id="meta_E">0</div>
+          </div>
+          <div class="col__body" id="list_E"></div>
+        </section>
+
+        <section class="col col--deleted" data-group="deleted" id="col_deleted">
+          <div class="col__head">
+            <div class="col__title">削除（復活可）</div>
+            <div class="col__meta mono" id="meta_deleted">0</div>
+          </div>
+          <div class="col__body" id="list_deleted"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer glass">
+      <div>
+        <div class="label">表示中 合計</div>
+        <div class="totals">
+          <div class="tot">
+            <div class="tot__k">ドライアイス</div>
+            <div class="tot__v"><span id="t_case" class="mono">0</span> ケース + <span id="t_bara" class="mono">0</span> バラ</div>
+          </div>
+          <div class="tot">
+            <div class="tot__k">蓄冷材</div>
+            <div class="tot__v"><span id="t_ice" class="mono">0</span> 枚 / キャリア <span id="t_car" class="mono">0</span> ケース（floor）</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer__right">
+        <div class="label">安全</div>
+        <div id="safetyMsg" class="badge">切り上げ禁止 / 便分離</div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="dataModal" class="modal" aria-hidden="true">
+      <div class="modal__backdrop" data-close="1"></div>
+      <div class="modal__panel glass">
+        <div class="modal__head">
+          <div class="modal__title">DATAビュー</div>
+          <button class="btn btn--ghost" data-close="1" type="button">閉じる</button>
+        </div>
+        <pre id="dataText" class="data mono"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* =========================================================
+     dry-ice-course-manager vNEXT（業務用）
+     Single-file app.js (embedded)
+     ========================================================= */
+  (() => {
+    "use strict";
+
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const dom = {
+      pillShime: $("#pillShime"),
+      pillBin: $("#pillBin"),
+      pillJs: $("#pillJs"),
+      weekId: $("#weekId"),
+      btnResetWeek: $("#btnResetWeek"),
+      btnSave: $("#btnSave"),
+
+      dayTabs: $$(".daytab"),
+      csvInput: $("#csvInput"),
+      btnLoadCsv: $("#btnLoadCsv"),
+      btnClearCsv: $("#btnClearCsv"),
+      btnCopyResult: $("#btnCopyResult"),
+      validationBox: $("#validationBox"),
+
+      segView: $$(".seg__btn[data-view]"),
+      segBin: $$(".seg__btn[data-bin]"),
+      btnShowDeleted: $("#btnShowDeleted"),
+
+      selCount: $("#selCount"),
+      btnSelectAll: $("#btnSelectAll"),
+      btnClearSel: $("#btnClearSel"),
+      btnAnchor: $("#btnAnchor"),
+      btnRange: $("#btnRange"),
+
+      moveBtns: $$("[data-move]"),
+      btnDelete: $("#btnDelete"),
+      btnRestore: $("#btnRestore"),
+
+      board: $("#board"),
+      colDeleted: $("#col_deleted"),
+      list: {
+        unassigned: $("#list_unassigned"),
+        A: $("#list_A"),
+        B: $("#list_B"),
+        C: $("#list_C"),
+        D: $("#list_D"),
+        E: $("#list_E"),
+        deleted: $("#list_deleted"),
+      },
+      meta: {
+        unassigned: $("#meta_unassigned"),
+        A: $("#meta_A"),
+        B: $("#meta_B"),
+        C: $("#meta_C"),
+        D: $("#meta_D"),
+        E: $("#meta_E"),
+        deleted: $("#meta_deleted"),
+      },
+
+      t_case: $("#t_case"),
+      t_bara: $("#t_bara"),
+      t_ice: $("#t_ice"),
+      t_car: $("#t_car"),
+      safetyMsg: $("#safetyMsg"),
+
+      toast: $("#toast"),
+      dataModal: $("#dataModal"),
+      dataText: $("#dataText"),
+    };
+
+    const GROUPS = ["unassigned","A","B","C","D","E","deleted"];
+    const DAYS = ["mon","tue","wed","thu","fri"];
+    const VIEW = { CARD:"card", PAPER:"paper", DATA:"data" };
+    const BIN_FILTER = { ALL:"all", ONE:"1", TWO:"2" };
+    const LS_KEY = "dicm_vnext_state_single";
+
+    const state = {
+      weekId:"",
+      activeDay:"mon",
+      view:VIEW.CARD,
+      showDeleted:false,
+      binFilter:BIN_FILTER.ALL,
+      shimeFromCsv:null,
+      shimeSize:null,
+      lastValidation:{ level:"warn", lines:["CSVを貼り付けて「CSV読込」を押してください。"] },
+      records:[],
+      selectedIds:new Set(),
+      rangeAnchorId:null,
+      rangeMode:false,
+      savedByDay:{ mon:null, tue:null, wed:null, thu:null, fri:null }
+    };
+
+    /* ---- Utils ---- */
+    const pad2 = (n) => String(n).padStart(2,"0");
+    const toYMD = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    function mondayOf(date){
+      const d = new Date(date);
+      d.setHours(0,0,0,0);
+      const day = d.getDay();
+      const diff = (day === 0) ? -6 : (1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+    const calcWeekId = (now=new Date()) => toYMD(mondayOf(now));
+
+    let toastTimer=null;
+    function toast(msg, ms=1500){
+      dom.toast.textContent = msg;
+      dom.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>dom.toast.classList.remove("show"), ms);
+    }
+
+    function asInt(v, fallback=0){
+      const n = Number.parseInt(String(v ?? "").trim(), 10);
+      return Number.isFinite(n) ? n : fallback;
+    }
+    function isCourseValid(courseStr){
+      return /^\d+$/.test(String(courseStr ?? "").trim());
+    }
+    function makeId(){
+      return `r_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
+    }
+
+    /* ---- Cooling fixed logic ---- */
+    function coolingSheets(course){
+      const c = Number(course);
+      if (c >= 501 && c <= 510) return 60;
+      if (c >= 601 && c <= 619) return 50;
+      if (c >= 621 && c <= 648) return 40;
+      return 0;
+    }
+    function coolingCarrierCasesFromSheets(sheets){
+      return Math.floor((sheets || 0) / 20);
+    }
+
+    /* ---- Dry ice ---- */
+    function calcDryIce(shime, cut, base){
+      const total = (shime * base) + cut;
+      const cases = Math.floor(total / base);
+      const bara = total % base;
+      return { total, cases, bara };
+    }
+
+    /* ---- Storage ---- */
+    function loadFromStorage(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return null;
+        return JSON.parse(raw);
+      }catch{ return null; }
+    }
+    function saveToStorage(){
+      const payload = {
+        weekId: state.weekId,
+        activeDay: state.activeDay,
+        view: state.view,
+        showDeleted: state.showDeleted,
+        binFilter: state.binFilter,
+        shimeFromCsv: state.shimeFromCsv,
+        shimeSize: state.shimeSize,
+        lastValidation: state.lastValidation,
+        records: state.records,
+        savedByDay: state.savedByDay
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(payload));
+    }
+    function resetStorageAll(){ localStorage.removeItem(LS_KEY); }
+
+    function enforceWeekGuard(){
+      const nowWeek = calcWeekId(new Date());
+      const stored = loadFromStorage();
+      if(!stored){
+        state.weekId = nowWeek;
+        return;
+      }
+      if(stored.weekId !== nowWeek){
+        resetStorageAll();
+        state.weekId = nowWeek;
+        state.records = [];
+        state.selectedIds.clear();
+        state.rangeAnchorId = null;
+        state.rangeMode = false;
+        state.savedByDay = { mon:null, tue:null, wed:null, thu:null, fri:null };
+        state.shimeFromCsv = null;
+        state.shimeSize = null;
+        state.lastValidation = { level:"warn", lines:[`週が変わったため全削除しました（${stored.weekId} → ${nowWeek}）`] };
+        toast("週が変わったためデータを全削除しました", 2200);
+        return;
+      }
+      // hydrate
+      state.weekId = stored.weekId || nowWeek;
+      state.activeDay = stored.activeDay || "mon";
+      state.view = stored.view || VIEW.CARD;
+      state.showDeleted = !!stored.showDeleted;
+      state.binFilter = stored.binFilter || BIN_FILTER.ALL;
+      state.shimeFromCsv = stored.shimeFromCsv ?? null;
+      state.shimeSize = stored.shimeSize ?? stored.shimeFromCsv ?? null;
+      state.lastValidation = stored.lastValidation || state.lastValidation;
+      state.records = Array.isArray(stored.records) ? stored.records : [];
+      state.savedByDay = stored.savedByDay || state.savedByDay;
+
+      // never persist selection
+      state.selectedIds = new Set();
+      state.rangeAnchorId = null;
+      state.rangeMode = false;
+    }
+
+    /* ---- CSV parse ---- */
+    function splitCsvLine(line){
+      return String(line ?? "").split(",").map(s => s.trim());
+    }
+    function mergeDuplicates(rows, mergedInfoOut){
+      const map = new Map();
+      const count = new Map();
+      for(const r of rows){
+        const key = `${r.course}__${r.bin}`;
+        if(!map.has(key)){
+          map.set(key, { ...r });
+          count.set(key, 1);
+        }else{
+          const base = map.get(key);
+          base.shime += r.shime;
+          base.cut += r.cut;
+          map.set(key, base);
+          count.set(key, (count.get(key) || 1) + 1);
+        }
+      }
+      for(const [key,n] of count.entries()){
+        if(n>1){
+          const [course, bin] = key.split("__");
+          mergedInfoOut.push(`${course} bin${bin}（${n}行）を合算`);
+        }
+      }
+      return Array.from(map.values()).sort((a,b)=> Number(a.course)-Number(b.course) || a.bin-b.bin);
+    }
+
+    function parseCsv(text){
+      const linesRaw = String(text ?? "")
+        .replace(/\r\n/g,"\n").replace(/\r/g,"\n")
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      const report = [];
+      const errs = [];
+      const warns = [];
+      let shimeFrom = null;
+
+      if(linesRaw.length === 0){
+        return { ok:false, shimeFrom:null, records:[], reportLines:["CSVが空です"], level:"err" };
+      }
+
+      // shime_size line (prefer first, accept within first 3)
+      for(let i=0;i<Math.min(3, linesRaw.length);i++){
+        const cols = splitCsvLine(linesRaw[i]);
+        if((cols[0] || "").toLowerCase() === "shime_size"){
+          const v = asInt(cols[1], 0);
+          if(v === 25 || v === 30){
+            shimeFrom = v;
+            report.push(`OK: shime_size=${v}`);
+          }else{
+            errs.push(`NG: shime_size は 25 or 30（値=${cols[1] ?? ""}）`);
+          }
+        }
+      }
+
+      // header line
+      let headerIdx = -1;
+      for(let i=0;i<linesRaw.length;i++){
+        const cols = splitCsvLine(linesRaw[i]).map(c => c.toLowerCase());
+        if(cols.includes("course") && cols.includes("bin") && cols.includes("shime") && cols.includes("cut")){
+          headerIdx = i;
+          break;
+        }
+      }
+      if(headerIdx < 0){
+        errs.push("NG: ヘッダー course,bin,shime,cut が見つかりません");
+        return { ok:false, shimeFrom, records:[], reportLines:[...report, ...errs], level:"err" };
+      }
+
+      const header = splitCsvLine(linesRaw[headerIdx]).map(s => s.toLowerCase());
+      const iCourse = header.indexOf("course");
+      const iBin = header.indexOf("bin");
+      const iShime = header.indexOf("shime");
+      const iCut = header.indexOf("cut");
+
+      const temp = [];
+      let read = 0;
+
+      for(let i=headerIdx+1;i<linesRaw.length;i++){
+        const row = linesRaw[i];
+        if(row.startsWith("#")) continue;
+
+        const cols = splitCsvLine(row);
+        read++;
+
+        const course = (cols[iCourse] ?? "").trim();
+        const bin = asInt(cols[iBin], NaN);
+        const shime = asInt(cols[iShime], 0);
+        const cut = asInt(cols[iCut], 0);
+
+        const tag = `L${i+1}`;
+
+        if(!course || !isCourseValid(course)){
+          errs.push(`NG ${tag}: course が不正（${course || "空"}）`);
+          continue;
+        }
+        if(!(bin === 1 || bin === 2)){
+          errs.push(`NG ${tag}: bin は 1 or 2（${cols[iBin] ?? ""}）`);
+          continue;
+        }
+        if(shime < 0 || cut < 0){
+          errs.push(`NG ${tag}: shime/cut マイナス禁止（shime=${shime}, cut=${cut}）`);
+          continue;
+        }
+        if(shime >= 5) warns.push(`WARN ${tag}: shime が大きい（${shime}）`);
+
+        temp.push({
+          id: makeId(),
+          course,
+          bin,
+          shime,
+          cut,
+          group: "unassigned",
+          deleted: false,
+          createdAt: Date.now()
+        });
+      }
+
+      report.push(`読み取り: ${read} 行`);
+      report.push(`採用: ${temp.length} 行 / NG: ${errs.length} 行`);
+
+      const mergedInfo = [];
+      const merged = mergeDuplicates(temp, mergedInfo);
+      if(mergedInfo.length){
+        mergedInfo.forEach(m => warns.push(`MERGE: ${m}`));
+        report.push(`重複合算: ${mergedInfo.length} 件（course×bin）`);
+      }
+
+      if(shimeFrom === 25 || shimeFrom === 30){
+        merged.forEach(r => {
+          if(r.cut >= shimeFrom) warns.push(`WARN: course ${r.course} bin${r.bin} cut=${r.cut} が基準(${shimeFrom})以上`);
+        });
+      }else{
+        warns.push("WARN: shime_size 未確定のため cut上限チェック未実施");
+      }
+
+      if(merged.length === 0) errs.push("NG: 有効なデータ行がありません");
+
+      const ok = errs.length === 0 && merged.length > 0;
+      const out = [];
+      out.push("==== CSV検証レポート ====");
+      out.push(...report);
+      out.push(`基準（CSV）: ${shimeFrom === 25 || shimeFrom === 30 ? shimeFrom : "未確定"}`);
+      if(errs.length){
+        out.push("");
+        out.push("---- エラー ----");
+        out.push(...errs);
+      }
+      if(warns.length){
+        out.push("");
+        out.push("---- 警告 ----");
+        out.push(...warns);
+      }
+      out.push("");
+      out.push(`OK判定: ${ok ? "OK" : "NG"}`);
+
+      const level = errs.length ? "err" : (warns.length ? "warn" : "ok");
+      return { ok, shimeFrom, records: merged, reportLines: out, level };
+    }
+
+    /* ---- UI helpers ---- */
+    function setValidation(level, lines){
+      state.lastValidation = { level, lines };
+      dom.validationBox.classList.remove("is-ok","is-warn","is-err");
+      if(level === "ok") dom.validationBox.classList.add("is-ok");
+      if(level === "warn") dom.validationBox.classList.add("is-warn");
+      if(level === "err") dom.validationBox.classList.add("is-err");
+      dom.validationBox.textContent = (lines || []).join("\n");
+    }
+
+    function setBodyMode(){
+      document.body.classList.remove("paper","data");
+      if(state.view === VIEW.PAPER) document.body.classList.add("paper");
+      if(state.view === VIEW.DATA) document.body.classList.add("data");
+    }
+
+    function updatePills(){
+      const base = state.shimeFromCsv;
+      dom.pillShime.classList.remove("pill--25","pill--30");
+      if(base === 25){
+        dom.pillShime.textContent = "shime_size: 25";
+        dom.pillShime.classList.add("pill--25");
+      }else if(base === 30){
+        dom.pillShime.textContent = "shime_size: 30";
+        dom.pillShime.classList.add("pill--30");
+      }else{
+        dom.pillShime.textContent = "shime_size: ?";
+      }
+      dom.pillBin.textContent =
+        (state.binFilter === "1") ? "bin: 1便" :
+        (state.binFilter === "2") ? "bin: 2便" : "bin: ALL";
+    }
+
+    function updateWeek(){
+      dom.weekId.textContent = state.weekId || "----";
+    }
+
+    function markActiveDay(){
+      dom.dayTabs.forEach(btn => btn.classList.toggle("is-active", btn.dataset.day === state.activeDay));
+    }
+
+    function markSegButtons(){
+      dom.segView.forEach(btn => btn.classList.toggle("is-active", btn.dataset.view === state.view));
+      dom.segBin.forEach(btn => btn.classList.toggle("is-active", btn.dataset.bin === state.binFilter));
+    }
+
+    function getVisibleRecords({ includeDeleted=false } = {}){
+      const bf = state.binFilter;
+      return state.records.filter(r => {
+        if(!includeDeleted && r.deleted) return false;
+        if(bf === "1" && r.bin !== 1) return false;
+        if(bf === "2" && r.bin !== 2) return false;
+        return true;
+      });
+    }
+
+    function calcTotalsVisible(){
+      const base = state.shimeFromCsv;
+      const res = { case:0, bara:0, coolSheets:0, coolCarrier:0, totalPieces:0 };
+      if(!(base === 25 || base === 30)) return res;
+      let totalPieces = 0;
+      let coolSheets = 0;
+      getVisibleRecords({ includeDeleted:false }).forEach(r => {
+        const dry = calcDryIce(r.shime, r.cut, base);
+        totalPieces += dry.total;
+        coolSheets += coolingSheets(r.course);
+      });
+      res.totalPieces = totalPieces;
+      res.case = Math.floor(totalPieces / base);
+      res.bara = totalPieces % base;
+      res.coolSheets = coolSheets;
+      res.coolCarrier = coolingCarrierCasesFromSheets(coolSheets);
+      return res;
+    }
+
+    function esc(s){
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+      }[c]));
+    }
+
+    function renderItem(r, base){
+      const div = document.createElement("div");
+      div.className = "item";
+      div.dataset.id = r.id;
+      if(state.selectedIds.has(r.id)) div.classList.add("is-selected");
+      if(r.deleted) div.classList.add("is-deleted");
+
+      const dry = (base === 25 || base === 30) ? calcDryIce(r.shime, r.cut, base) : null;
+      const cool = coolingSheets(r.course);
+      const car = coolingCarrierCasesFromSheets(cool);
+
+      const dryText = dry ? `${dry.cases} ケース + ${dry.bara} バラ` : `基準?`;
+      const piecesText = dry ? `${dry.total}` : `?`;
+
+      div.innerHTML = `
+        <div class="item__top">
+          <div class="item__title">${esc(r.course)}</div>
+          <div class="item__meta">
+            <span class="tag ${r.bin===1?'tag--bin1':'tag--bin2'}">bin${r.bin}</span>
+            <span class="tag">〆:${esc(r.shime)}</span>
+            <span class="tag">cut:${esc(r.cut)}</span>
+            ${r.deleted ? `<span class="tag tag--del">DELETED</span>` : ``}
+          </div>
+        </div>
+
+        <div class="item__grid">
+          <div class="kv">
+            <div class="kv__k">総個数</div>
+            <div class="kv__v">${esc(piecesText)} <small>(基準: ${esc(base ?? "?")})</small></div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">ケース + バラ</div>
+            <div class="kv__v">${esc(dryText)}</div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">蓄冷材</div>
+            <div class="kv__v">${esc(cool)} 枚</div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">キャリア（floor）</div>
+            <div class="kv__v">${esc(car)} ケース</div>
+          </div>
+        </div>
+
+        <div class="item__footer">
+          <button class="mini mini--select" type="button" data-act="toggleSel">選択</button>
+          ${r.deleted
+            ? `<button class="mini" type="button" data-act="restoreOne">復活</button>`
+            : `<button class="mini mini--del" type="button" data-act="deleteOne">削除</button>`
+          }
+        </div>
+      `;
+
+      if((base === 25 || base === 30) && r.cut >= base){
+        const w = document.createElement("div");
+        w.style.marginTop = "8px";
+        w.style.fontSize = "12px";
+        w.style.fontWeight = "900";
+        w.style.color = "rgba(120,53,15,0.95)";
+        w.textContent = `⚠ cut=${r.cut} が基準(${base})以上（要確認）`;
+        div.appendChild(w);
+      }
+      return div;
+    }
+
+    function renderBoard(){
+      GROUPS.forEach(g => {
+        dom.list[g].innerHTML = "";
+        dom.meta[g].textContent = "0";
+      });
+
+      const base = state.shimeFromCsv;
+      const includeDeletedInBoard = state.showDeleted;
+
+      const visible = state.records.filter(r => {
+        if(state.binFilter === "1" && r.bin !== 1) return false;
+        if(state.binFilter === "2" && r.bin !== 2) return false;
+        if(r.deleted && !includeDeletedInBoard) return false;
+        return true;
+      });
+
+      const buckets = new Map(GROUPS.map(g => [g, []]));
+      visible.forEach(r => {
+        const g = r.deleted ? "deleted" : (GROUPS.includes(r.group) ? r.group : "unassigned");
+        buckets.get(g).push(r);
+      });
+
+      for(const g of GROUPS){
+        const arr = buckets.get(g);
+        arr.sort((a,b)=> Number(a.course)-Number(b.course) || a.bin-b.bin);
+        dom.meta[g].textContent = String(arr.length);
+        arr.forEach(r => dom.list[g].appendChild(renderItem(r, base)));
+      }
+
+      const t = calcTotalsVisible();
+      dom.t_case.textContent = String(t.case);
+      dom.t_bara.textContent = String(t.bara);
+      dom.t_ice.textContent = String(t.coolSheets);
+      dom.t_car.textContent = String(t.coolCarrier);
+
+      dom.safetyMsg.textContent =
+        (state.binFilter === "all")
+          ? "切り上げ禁止 / 便分離（ALL表示は注意）"
+          : `切り上げ禁止 / ${state.binFilter}便フィルタ中（混在防止）`;
+    }
+
+    function render(){
+      setBodyMode();
+      updateWeek();
+      markActiveDay();
+      markSegButtons();
+      updatePills();
+
+      dom.colDeleted.style.display = state.showDeleted ? "flex" : "none";
+      dom.selCount.textContent = String(state.selectedIds.size);
+
+      setValidation(state.lastValidation.level || "warn", state.lastValidation.lines || []);
+    }
+
+    /* ---- Selection / range ---- */
+    function clearSelection(){
+      state.selectedIds.clear();
+      state.rangeAnchorId = null;
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+    function selectAllVisible(){
+      getVisibleRecords({ includeDeleted: state.showDeleted }).forEach(r => state.selectedIds.add(r.id));
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+    function toggleSelection(id){
+      if(state.selectedIds.has(id)) state.selectedIds.delete(id);
+      else state.selectedIds.add(id);
+    }
+    function setRangeAnchor(){
+      if(state.selectedIds.size === 0){
+        toast("起点にするため、まず1件選択して");
+        return;
+      }
+      const last = Array.from(state.selectedIds).slice(-1)[0];
+      state.rangeAnchorId = last;
+      toast("範囲起点をセット");
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+    function applyRangeSelect(toId){
+      const anchorId = state.rangeAnchorId;
+      if(!anchorId){
+        toast("範囲起点が未設定");
+        return;
+      }
+      const anchor = state.records.find(r => r.id === anchorId);
+      const target = state.records.find(r => r.id === toId);
+      if(!anchor || !target){
+        toast("範囲選択に失敗");
+        return;
+      }
+      const aGroup = anchor.deleted ? "deleted" : anchor.group;
+      const tGroup = target.deleted ? "deleted" : target.group;
+      if(aGroup !== tGroup){
+        toast("範囲選択は同じ棚内のみ");
+        return;
+      }
+      if(state.binFilter === "1" && (anchor.bin !== 1 || target.bin !== 1)){
+        toast("範囲選択は 1便フィルタ中のみ有効");
+        return;
+      }
+      if(state.binFilter === "2" && (anchor.bin !== 2 || target.bin !== 2)){
+        toast("範囲選択は 2便フィルタ中のみ有効");
+        return;
+      }
+
+      const list = state.records
+        .filter(r => {
+          if(state.binFilter === "1" && r.bin !== 1) return false;
+          if(state.binFilter === "2" && r.bin !== 2) return false;
+          const g = r.deleted ? "deleted" : r.group;
+          return g === aGroup;
+        })
+        .sort((x,y)=> Number(x.course)-Number(y.course) || x.bin-y.bin);
+
+      const i1 = list.findIndex(r => r.id === anchorId);
+      const i2 = list.findIndex(r => r.id === toId);
+      if(i1 < 0 || i2 < 0){
+        toast("範囲選択に失敗（index）");
+        return;
+      }
+      const s = Math.min(i1,i2);
+      const e = Math.max(i1,i2);
+      for(let i=s;i<=e;i++) state.selectedIds.add(list[i].id);
+
+      toast(`範囲選択：${e-s+1}件`);
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+
+    function toggleRangeMode(){
+      state.rangeMode = !state.rangeMode;
+      toast(state.rangeMode ? "範囲選択 ON（起点→終点）" : "範囲選択 OFF");
+      saveToStorage();
+    }
+
+    /* ---- Bin guard ---- */
+    function requireSingleBinForOps(){
+      if(state.binFilter === BIN_FILTER.ALL){
+        toast("事故防止：操作は 1便/2便 フィルタ中のみ可能");
+        return false;
+      }
+      return true;
+    }
+    function filteredBinNumber(){
+      return state.binFilter === "1" ? 1 : (state.binFilter === "2" ? 2 : null);
+    }
+
+    /* ---- Move / delete / restore ---- */
+    function moveSelectedTo(group){
+      if(!requireSingleBinForOps()) return;
+      const bin = filteredBinNumber();
+      const ids = Array.from(state.selectedIds);
+      if(ids.length === 0){ toast("選択がない"); return; }
+
+      let moved=0;
+      ids.forEach(id => {
+        const r = state.records.find(x => x.id === id);
+        if(!r) return;
+        if(r.bin !== bin) return;
+        if(r.deleted) return;
+        r.group = group;
+        moved++;
+      });
+      toast(`${moved}件 移動`);
+      renderBoard();
+      saveToStorage();
+    }
+
+    function deleteSelected(){
+      if(!requireSingleBinForOps()) return;
+      const bin = filteredBinNumber();
+      const ids = Array.from(state.selectedIds);
+      if(ids.length === 0){ toast("選択がない"); return; }
+
+      let n=0;
+      ids.forEach(id => {
+        const r = state.records.find(x => x.id === id);
+        if(!r) return;
+        if(r.bin !== bin) return;
+        if(r.deleted) return;
+        r.deleted = true;
+        r.group = "deleted";
+        n++;
+      });
+      toast(`削除（復活可）: ${n}件`);
+      renderBoard();
+      saveToStorage();
+    }
+
+    function restoreSelected(){
+      if(!requireSingleBinForOps()) return;
+      const bin = filteredBinNumber();
+      const ids = Array.from(state.selectedIds);
+      if(ids.length === 0){ toast("選択がない"); return; }
+
+      let n=0;
+      ids.forEach(id => {
+        const r = state.records.find(x => x.id === id);
+        if(!r) return;
+        if(r.bin !== bin) return;
+        if(!r.deleted) return;
+        r.deleted = false;
+        r.group = "unassigned";
+        n++;
+      });
+      toast(`復活: ${n}件（未振分へ）`);
+      renderBoard();
+      saveToStorage();
+    }
+
+    function deleteOne(id){
+      if(!requireSingleBinForOps()) return;
+      const bin = filteredBinNumber();
+      const r = state.records.find(x => x.id === id);
+      if(!r || r.bin !== bin) return;
+      if(r.deleted) return;
+      r.deleted = true;
+      r.group = "deleted";
+      toast(`削除: ${r.course} bin${r.bin}`);
+      renderBoard();
+      saveToStorage();
+    }
+
+    function restoreOne(id){
+      if(!requireSingleBinForOps()) return;
+      const bin = filteredBinNumber();
+      const r = state.records.find(x => x.id === id);
+      if(!r || r.bin !== bin) return;
+      if(!r.deleted) return;
+      r.deleted = false;
+      r.group = "unassigned";
+      toast(`復活: ${r.course} bin${r.bin}`);
+      renderBoard();
+      saveToStorage();
+    }
+
+    /* ---- Results / DATA ---- */
+    function buildResultsText(){
+      const base = state.shimeFromCsv;
+      if(!(base === 25 || base === 30)){
+        return "基準(shime_size)が未確定です。\nCSV 1行目 shime_size,25/30 を確認してください。";
+      }
+      const lines = [];
+      lines.push(`# dry-ice-course-manager vNEXT`);
+      lines.push(`weekId(monday)=${state.weekId}`);
+      lines.push(`day=${state.activeDay}`);
+      lines.push(`shime_size=${base}`);
+      lines.push(`binFilter=${state.binFilter}`);
+      lines.push("");
+      lines.push("course,bin,shime,cut,totalPieces,cases,bara,coolSheets,coolCarrierCases,group,deleted");
+
+      const recs = state.records
+        .filter(r => {
+          if(state.binFilter === "1" && r.bin !== 1) return false;
+          if(state.binFilter === "2" && r.bin !== 2) return false;
+          return true;
+        })
+        .sort((a,b)=> Number(a.course)-Number(b.course) || a.bin-b.bin);
+
+      recs.forEach(r => {
+        const dry = calcDryIce(r.shime, r.cut, base);
+        const cool = coolingSheets(r.course);
+        const car = coolingCarrierCasesFromSheets(cool);
+        lines.push([
+          r.course, r.bin, r.shime, r.cut,
+          dry.total, dry.cases, dry.bara,
+          cool, car,
+          r.deleted ? "deleted" : r.group,
+          r.deleted ? 1 : 0
+        ].join(","));
+      });
+
+      const totals = calcTotalsVisible();
+      lines.push("");
+      lines.push(`TOTAL_CASES=${totals.case}`);
+      lines.push(`TOTAL_BARA=${totals.bara}`);
+      lines.push(`TOTAL_COOL_SHEETS=${totals.coolSheets}`);
+      lines.push(`TOTAL_COOL_CARRIER_CASES=${totals.coolCarrier}`);
+      return lines.join("\n");
+    }
+
+    function openDataModal(){
+      dom.dataText.textContent = buildResultsText();
+      dom.dataModal.setAttribute("aria-hidden","false");
+    }
+    function closeDataModal(){
+      dom.dataModal.setAttribute("aria-hidden","true");
+    }
+
+    /* ---- Day save/load ---- */
+    function snapshot(){
+      return { ts: Date.now(), shimeFromCsv: state.shimeFromCsv, shimeSize: state.shimeSize, records: state.records };
+    }
+    function restoreSnapshot(snap){
+      if(!snap) return false;
+      state.shimeFromCsv = snap.shimeFromCsv ?? null;
+      state.shimeSize = snap.shimeSize ?? snap.shimeFromCsv ?? null;
+      state.records = Array.isArray(snap.records) ? snap.records : [];
+      state.selectedIds.clear();
+      state.rangeAnchorId = null;
+      state.rangeMode = false;
+      return true;
+    }
+    function saveDay(){
+      if(!DAYS.includes(state.activeDay)){
+        toast("保存は月〜金のみ（仕様）");
+        return;
+      }
+      state.savedByDay[state.activeDay] = snapshot();
+      toast(`${state.activeDay.toUpperCase()} 保存`);
+      saveToStorage();
+      render();
+      renderBoard();
+    }
+    function loadDay(day){
+      if(!DAYS.includes(day)) return;
+      state.activeDay = day;
+      const snap = state.savedByDay[day];
+      if(snap){
+        restoreSnapshot(snap);
+        toast(`${day.toUpperCase()} を復元`);
+      }else{
+        state.records = [];
+        state.selectedIds.clear();
+        state.rangeAnchorId = null;
+        toast(`${day.toUpperCase()} は未保存（空）`);
+      }
+      saveToStorage();
+      render();
+      renderBoard();
+    }
+
+    function resetWeek(){
+      const ok = confirm("週リセットします。\nこの端末内の今週データは全削除されます。\nよろしいですか？");
+      if(!ok) return;
+
+      resetStorageAll();
+      state.weekId = calcWeekId(new Date());
+      state.records = [];
+      state.selectedIds.clear();
+      state.rangeAnchorId = null;
+      state.rangeMode = false;
+      state.savedByDay = { mon:null, tue:null, wed:null, thu:null, fri:null };
+      state.shimeFromCsv = null;
+      state.shimeSize = null;
+      state.binFilter = BIN_FILTER.ALL;
+      state.showDeleted = false;
+
+      setValidation("warn", ["週リセットしました。CSVを読み込んでください。"]);
+      toast("週リセット完了", 1800);
+      saveToStorage();
+      render();
+      renderBoard();
+    }
+
+    /* ---- CSV import/copy/clear ---- */
+    function importCsv(){
+      const text = dom.csvInput.value || "";
+      const res = parseCsv(text);
+      setValidation(res.level, res.reportLines);
+      if(!res.ok){
+        toast("CSV NG：レポート確認", 2000);
+        saveToStorage();
+        return;
+      }
+      state.shimeFromCsv = res.shimeFrom;
+      state.shimeSize = res.shimeFrom;
+
+      // replace all records (safe)
+      state.records = res.records;
+      state.selectedIds.clear();
+      state.rangeAnchorId = null;
+      state.rangeMode = false;
+
+      toast("CSV 読込OK（重複は合算済み）", 2000);
+      saveToStorage();
+      render();
+      renderBoard();
+    }
+
+    async function copyResult(){
+      try{
+        const txt = buildResultsText();
+        if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(txt);
+        }else{
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        toast("結果コピーOK");
+      }catch{
+        toast("コピー失敗");
+      }
+    }
+
+    function clearCsvBox(){
+      dom.csvInput.value = "";
+      toast("クリア");
+    }
+
+    function toggleDeleted(){
+      state.showDeleted = !state.showDeleted;
+      toast(state.showDeleted ? "削除棚 表示" : "削除棚 非表示");
+      saveToStorage();
+      render();
+      renderBoard();
+    }
+
+    /* ---- View/bin filter ---- */
+    function setView(v){
+      state.view = v;
+      if(v === VIEW.DATA) openDataModal();
+      else closeDataModal();
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+    function setBinFilter(b){
+      state.binFilter = b;
+      state.selectedIds.clear();
+      state.rangeAnchorId = null;
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+
+    /* ---- Board interactions ---- */
+    function handleBoardClick(e){
+      const item = e.target.closest(".item");
+      if(!item) return;
+      const id = item.dataset.id;
+      if(!id) return;
+
+      const act = e.target?.dataset?.act;
+      if(act === "toggleSel"){
+        toggleSelection(id);
+        dom.selCount.textContent = String(state.selectedIds.size);
+        renderBoard();
+        saveToStorage();
+        return;
+      }
+      if(act === "deleteOne"){ deleteOne(id); return; }
+      if(act === "restoreOne"){ restoreOne(id); return; }
+
+      // tap card toggles selection
+      toggleSelection(id);
+      dom.selCount.textContent = String(state.selectedIds.size);
+      renderBoard();
+      saveToStorage();
+    }
+
+    function handleBoardTapForRange(e){
+      if(!state.rangeMode) return false;
+      const item = e.target.closest(".item");
+      if(!item) return false;
+      const id = item.dataset.id;
+      if(!id) return false;
+      if(!requireSingleBinForOps()) return true;
+
+      if(!state.rangeAnchorId){
+        state.rangeAnchorId = id;
+        state.selectedIds.add(id);
+        toast("範囲起点セット");
+        render();
+        renderBoard();
+        saveToStorage();
+        return true;
+      }
+      applyRangeSelect(id);
+      return true;
+    }
+
+    function bindModalClose(){
+      dom.dataModal.addEventListener("click", (e) => {
+        if(e.target?.dataset?.close){
+          closeDataModal();
+          state.view = VIEW.CARD;
+          render();
+          renderBoard();
+          saveToStorage();
+        }
+      });
+    }
+
+    function bindEvents(){
+      dom.btnResetWeek.addEventListener("click", resetWeek);
+      dom.dayTabs.forEach(btn => btn.addEventListener("click", ()=>loadDay(btn.dataset.day)));
+      dom.btnSave.addEventListener("click", saveDay);
+
+      dom.btnLoadCsv.addEventListener("click", importCsv);
+      dom.btnClearCsv.addEventListener("click", clearCsvBox);
+      dom.btnCopyResult.addEventListener("click", copyResult);
+
+      dom.segView.forEach(btn => btn.addEventListener("click", ()=>setView(btn.dataset.view)));
+      dom.segBin.forEach(btn => btn.addEventListener("click", ()=>setBinFilter(btn.dataset.bin)));
+
+      dom.btnShowDeleted.addEventListener("click", toggleDeleted);
+
+      dom.btnSelectAll.addEventListener("click", selectAllVisible);
+      dom.btnClearSel.addEventListener("click", clearSelection);
+
+      dom.btnAnchor.addEventListener("click", setRangeAnchor);
+      dom.btnRange.addEventListener("click", toggleRangeMode);
+
+      dom.moveBtns.forEach(btn => btn.addEventListener("click", ()=>moveSelectedTo(btn.dataset.move)));
+
+      dom.btnDelete.addEventListener("click", deleteSelected);
+      dom.btnRestore.addEventListener("click", restoreSelected);
+
+      dom.board.addEventListener("click", (e) => {
+        if(handleBoardTapForRange(e)) return;
+        handleBoardClick(e);
+      });
+
+      bindModalClose();
+    }
+
+    function init(){
+      // JS alive marker (for troubleshooting)
+      dom.pillJs.textContent = "JS: OK ✅";
+
+      enforceWeekGuard();
+      if(!state.weekId) state.weekId = calcWeekId(new Date());
+
+      // default active day to today if mon-fri and nothing saved yet
+      const dow = new Date().getDay();
+      const map = {1:"mon",2:"tue",3:"wed",4:"thu",5:"fri"};
+      const todayKey = map[dow];
+      if(todayKey && !state.savedByDay[state.activeDay]){
+        state.activeDay = state.activeDay || todayKey;
+      }
+
+      // restore validation
+      if(!state.lastValidation?.lines?.length){
+        setValidation("warn", ["CSVを貼り付けて「CSV読込」を押してください。"]);
+      }else{
+        setValidation(state.lastValidation.level, state.lastValidation.lines);
+      }
+
+      bindEvents();
+      render();
+      renderBoard();
+      saveToStorage();
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
